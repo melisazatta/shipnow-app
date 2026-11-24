@@ -12,6 +12,7 @@
     "test": "cross-env NODE_ENV=test LOG_LEVEL=fatal mocha \"tests/**/*.test.js\" --timeout 10000 --exit"
   },
   "dependencies": {
+    "@faker-js/faker": "^10.6.0",
     "bcrypt": "^6.0.0",
     "dotenv": "^18.0.9",
     "express": "^5.3.0",
@@ -23,7 +24,6 @@
     "winston-daily-rotate-file": "^5.0.0"
   },
   "devDependencies": {
-    "@faker-js/faker": "^10.6.0",
     "chai": "^6.3.0",
     "cross-env": "^10.1.0",
     "mocha": "^12.0.3",
