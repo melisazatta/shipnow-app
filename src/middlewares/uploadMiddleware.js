@@ -6,6 +6,12 @@ import config from "../config/config.js"
 import { UPLOAD_CONFIG } from "../constants/index.js"
 import { createError, ErrorDictionary } from "../utils/errors.js"
 import logger from "../utils/logger.js"
+
+const EXTENSIONS = {
+    "application/pdf": ".pdf",
+    "image/jpeg": ".jpg",
+    "image/png": ".png"
+}
  
 const { FOLDERS } = UPLOAD_CONFIG
  
@@ -25,7 +31,8 @@ function buildStorage(folder){
     return multer.diskStorage({
         destination: (_req, _file, cb) => cb(null, folder),
         filename: (_req, file, cb)=> {
-            const extension = path.extname(file.originalname).toLowerCase()
+            // const extension = path.extname(file.originalname).toLowerCase()
+            const extension = EXTENSIONS[file.mimetype] ?? ""
             const fileName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${extension}`
             cb(null, fileName)
         }
@@ -55,7 +62,7 @@ export function createUploader({
     return multer({
         storage: buildStorage(folder),
         fileFilter: buildFileFilter(allowedTypes),
-        limits: { fileSize: maxSize, files: 1 }
+        limits: { fileSize: maxSize, files: 1, fields: 5, fieldSize: 1024 }
     })
 }
 

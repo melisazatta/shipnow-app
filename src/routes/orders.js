@@ -188,11 +188,64 @@ const router = Router()
 
 /**
  * @openapi
+ * components:
+ *   parameters:
+ *     Page:
+ *       in: query
+ *       name: page
+ *       description: Número de página (empieza en 1)
+ *       schema:
+ *         type: integer
+ *         minimum: 1
+ *         default: 1
+ *     Limit:
+ *       in: query
+ *       name: limit
+ *       description: Cantidad de resultados por página (máximo 100)
+ *       schema:
+ *         type: integer
+ *         minimum: 1
+ *         maximum: 100
+ *         default: 20
+ *   schemas:
+ *     Pagination:
+ *       type: object
+ *       properties:
+ *         total:
+ *           type: integer
+ *           example: 42
+ *         page:
+ *           type: integer
+ *           example: 1
+ *         limit:
+ *           type: integer
+ *           example: 20
+ *         totalPages:
+ *           type: integer
+ *           example: 3
+ */
+
+/**
+ * @openapi
  * /api/orders:
  *   get:
  *     summary: Obtener todos los pedidos
- *     description: Devuelve todos los pedidos, con los datos básicos del cliente y de la entrega asociada.
  *     tags: [Orders]
+ *     parameters:
+ *       - $ref: '#/components/parameters/Page'
+ *       - $ref: '#/components/parameters/Limit'
+ *       - in: query
+ *         name: status
+ *         description: Filtrar por estado
+ *         schema:
+ *           type: string
+ *           enum: [created, assigned, picked_up, in_transit, delivered, cancelled]
+ *       - in: query
+ *         name: priority
+ *         description: Filtrar por prioridad
+ *         schema:
+ *           type: string
+ *           enum: [low, normal, high]
  *     responses:
  *       200:
  *         description: Lista de pedidos
@@ -206,11 +259,19 @@ const router = Router()
  *                   example: success
  *                 message:
  *                   type: string
- *                   example: Ordenes obtenidas exitosamente
+ *                   example: Pedidos obtenidos exitosamente
+ *                 pagination:
+ *                   $ref: '#/components/schemas/Pagination'
  *                 payload:
  *                   type: array
  *                   items:
- *                     $ref: '#/components/schemas/OrderDetail'
+ *                     $ref: '#/components/schemas/Order'
+ *       400:
+ *         description: page o limit inválidos (InvalidPagination)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.get('/', orderController.getAll)
 
@@ -295,7 +356,7 @@ router.get('/:id', orderController.getOrderById)
  *             properties:
  *               customer:
  *                 type: string
- *                 description: ID de un usuario existente
+ *                 description: ID de un pedido existente
  *                 example: 6ad6b1eb0f2bce6b04fb30db
  *               deliveryAddress:
  *                 type: string
@@ -375,7 +436,7 @@ router.get('/:id', orderController.getOrderById)
  *               error:
  *                 name: UserNotFound
  *                 code: 4
- *                 message: Usuario no encontrado
+ *                 message: Pedido no encontrado
  */
 router.post('/', orderController.create)
 

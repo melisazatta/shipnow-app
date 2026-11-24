@@ -241,5 +241,14 @@ describe("Test de endpoints de orders", function () {
 
             expectError(response, "ORDER_NOT_FOUND")
         })
+
+        it("Listar: incluye paginación y rechaza un limit inválido", async () => {
+            const response = await requester.get("/api/orders?limit=1")   // "/api/deliveries?limit=1" en el otro
+
+            expect(response.status).to.equal(200)
+            expect(response.body.pagination).to.include({ page: 1, limit: 1 })
+
+            expectError(await requester.get("/api/orders?limit=101"), "INVALID_PAGINATION")
+        })
     })
 })

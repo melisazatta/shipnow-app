@@ -53,7 +53,7 @@ export const ErrorDictionary = {
   // Errores Multer
   FILE_REQUIRED: { name: "FileRequired", code: EErrors.INVALID_RESOURSE_PROPERTY, status: 400, message: "Se requiere un archivo" },
 
-INVALID_FILE_TYPE: { name: "InvalidFileType", code: EErrors.INVALID_TYPES_ERROR, status: 415, message: "Tipo de archivo no permitido. Formatos aceptados: PDF, JPG y PNG" },
+  INVALID_FILE_TYPE: { name: "InvalidFileType", code: EErrors.INVALID_TYPES_ERROR, status: 415, message: "Tipo de archivo no permitido. Formatos aceptados: PDF, JPG y PNG" },
  
   FILE_TOO_LARGE: { name: "FileTooLarge", code: EErrors.INVALID_RESOURSE_PROPERTY, status: 413, message: `El archivo supera el tamaño máximo permitido (${UPLOAD_CONFIG.MAX_FILE_SIZE / 1024 / 1024} MB)` },
  
@@ -66,6 +66,7 @@ INVALID_FILE_TYPE: { name: "InvalidFileType", code: EErrors.INVALID_TYPES_ERROR,
   INVALID_DOCUMENT_TYPE: { name: "InvalidDocumentType", code: EErrors.INVALID_RESOURSE_PROPERTY, status: 400, message: "Tipo de documento inválido" },
  
   DOCUMENT_NOT_ALLOWED: { name: "DocumentNotAllowed", code: EErrors.INVALID_RESOURSE_PROPERTY, status: 403, message: "Este usuario no puede subir ese tipo de documento" },
+  INVALID_PAGINATION: { name: "InvalidPagination", code: EErrors.INVALID_RESOURSE_PROPERTY, status: 400, message: "Los parámetros de paginación no son válidos" },
 }
 
 

@@ -1,4 +1,5 @@
 import swaggerJSDoc from "swagger-jsdoc";
+import config from "./config.js";
 
 const options = {
     definition: {
@@ -6,11 +7,12 @@ const options = {
         info:{
             title:"Shipnow",
             version:"1.0.0",
-            description:"Documentación de la API"
+            description:"Documentación de la API. Los endpoints /api/mocks y /api/loggerTest solo están disponibles fuera de producción."
         },
-        servers:[{url:"http://localhost:8080"}],
+        servers:[{url: config.apiBaseUrl}],
 
-    }, apis:["./src/routes/*.js"]
+    }, apis:["./src/routes/*.js"],
+    failOnErrors: true
    
 }
 

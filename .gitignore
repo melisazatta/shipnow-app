@@ -8,5 +8,11 @@ logs/
 # Archivos subidos con Multer (no van al repo)
 uploads/
 
+# Cobertura de tests y temporales
+coverage/
+.nyc_output/
+*.tmp
+.DS_Store
+
 tests/user.test.js
 tests/orders.test.js

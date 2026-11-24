@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 
 import app from "../src/app.js";
 import swaggerSpec from "../src/config/swagger.js";
+import config from "../src/config/config.js";
 import { ErrorDictionary } from "../src/utils/errors.js";
 
 dotenv.config({ quiet: true });
@@ -40,6 +41,28 @@ describe("Test de endpoints generales (logger, swagger y rutas inexistentes)", f
 
   });
 
+  describe("Health check", () => {
+    it("Health: GET /api/health responde 200 con estado, entorno, uptime y timestamp", async () => {
+      const response = await requester.get("/api/health");
+
+      expect(response.status).to.equal(200);
+      expect(response.body).to.have.all.keys("status", "environment", "uptime", "timestamp");
+      expect(response.body).to.have.property("status", "ok");
+      expect(response.body).to.have.property("environment", "test");
+      expect(response.body.uptime).to.be.a("number").and.be.at.least(0);
+      expect(new Date(response.body.timestamp).toISOString()).to.equal(response.body.timestamp);
+    });
+
+    it("Health: no expone información sensible (secretos, URIs, rutas)", async () => {
+      const response = await requester.get("/api/health");
+      const body = JSON.stringify(response.body);
+
+      expect(body).to.not.include(config.jwtSecret);
+      expect(body).to.not.include("mongodb");
+      expect(body).to.not.match(/password|secret|uri|token/i);
+    });
+  });
+
   describe("Swagger", () => {
     it("Swagger: GET /api/docs/ devuelve 200 con la página de documentación", async () => {
       const response = await requester.get("/api/docs/");
@@ -51,12 +74,12 @@ describe("Test de endpoints generales (logger, swagger y rutas inexistentes)", f
 
     // Coherencia: lo que está documentado en Swagger tiene su test en la suite
     const documentado = [
-      ["/api/users", "get", ["200"]],
+      ["/api/users", "get", ["200", "400"]],
       ["/api/users/{id}", "get", ["200", "400", "404"]],
       ["/api/users", "post", ["201", "400", "409"]],
       ["/api/users/{id}", "put", ["200", "400", "404"]],
       ["/api/users/{id}", "delete", ["200", "400", "404"]],
-      ["/api/orders", "get", ["200"]],
+      ["/api/orders", "get", ["200", "400"]],
       ["/api/orders/{id}", "get", ["200", "400", "404"]],
       ["/api/orders", "post", ["201", "400", "404"]],
       ["/api/orders/{id}", "put", ["200", "400", "404"]],
@@ -67,13 +90,14 @@ describe("Test de endpoints generales (logger, swagger y rutas inexistentes)", f
       ["/api/mocks/deliveries", "get", ["200", "400"]],
       ["/api/mocks/seed", "post", ["200", "400"]],
       ["/api/loggerTest", "get", ["200"]],
-      ["/api/deliveries", "get", ["200"]],
+      ["/api/deliveries", "get", ["200", "400"]],
       ["/api/deliveries/{id}", "get", ["200", "400", "404"]],
       ["/api/deliveries", "post", ["201", "400"]],
       ["/api/deliveries/{id}", "put", ["200", "400", "404"]],
       ["/api/deliveries/{id}", "delete", ["200", "400", "404"]],
       ["/api/users/{id}/documents", "post", ["200", "400", "403", "404", "413", "415", "500"]],
       ["/api/deliveries/{id}/proof", "post", ["200", "400", "404", "413", "415", "500"]],
+      ["/api/products", "get", ["200", "400"]],
     ];
 
     it("Swagger: documenta los endpoints y respuestas que se prueban en la suite", () => {

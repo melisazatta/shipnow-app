@@ -108,6 +108,64 @@ describe("Test de endpoints de user", function () {
         expect(ids).to.include.members([userId, user2Id])
         response.body.payload.forEach((u) => expect(u).to.not.have.property("password"))
     })
+    
+     it("Listar: incluye los datos de paginación por defecto", async () => {
+        const response = await requester.get("/api/users")
+
+        expect(response.status).to.equal(200)
+        expect(response.body.pagination).to.deep.equal({ total: 2, page: 1, limit: 20, totalPages: 1 })
+    })
+
+    it("Listar: limit devuelve solo esa cantidad", async () => {
+        const response = await requester.get("/api/users?limit=1")
+
+        expect(response.status).to.equal(200)
+        expect(response.body.payload).to.have.lengthOf(1)
+        expect(response.body.pagination).to.deep.equal({ total: 2, page: 1, limit: 1, totalPages: 2 })
+    })
+
+    it("Listar: la página 2 trae otro usuario distinto al de la página 1", async () => {
+        const page1 = await requester.get("/api/users?limit=1&page=1")
+        const page2 = await requester.get("/api/users?limit=1&page=2")
+
+        expect(page2.body.payload).to.have.lengthOf(1)
+        expect(page2.body.payload[0]._id).to.not.equal(page1.body.payload[0]._id)
+    })
+
+    it("Listar: una página fuera de rango devuelve lista vacía", async () => {
+        const response = await requester.get("/api/users?page=99")
+
+        expect(response.status).to.equal(200)
+        expect(response.body.payload).to.have.lengthOf(0)
+    })
+
+    it("Listar: filtra por rol", async () => {
+        const drivers = await requester.get("/api/users?role=driver")
+        const customers = await requester.get("/api/users?role=customer")
+
+        expect(drivers.body.payload).to.have.lengthOf(0)
+        expect(customers.body.payload).to.have.lengthOf(2)
+        expect(customers.body.pagination.total).to.equal(2)
+    })
+
+    it("Listar: un filtro con operador de Mongo se ignora", async () => {
+        // Si el operador llegara a Mongo, excluiría a los customer y devolvería 0
+        const response = await requester.get("/api/users?role[$ne]=customer")
+
+        expect(response.status).to.equal(200)
+        expect(response.body.payload).to.have.lengthOf(2)
+    })
+
+    it("Listar: limit mayor al máximo -> InvalidPagination", async () => {
+        const response = await requester.get("/api/users?limit=101")
+
+        expectError(response, "INVALID_PAGINATION")
+    })
+
+    it("Listar: page o limit inválidos -> InvalidPagination", async () => {
+        expectError(await requester.get("/api/users?page=abc"), "INVALID_PAGINATION")
+        expectError(await requester.get("/api/users?limit=0"), "INVALID_PAGINATION")
+    })
 
     it("Buscar por id: Usuario encontrado", async () => {
         const response = await requester.get(`/api/users/${userId}`)

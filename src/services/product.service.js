@@ -1,15 +1,25 @@
 import ProductRepository from "../repositories/product.repository.js";
 import { PRODUCT_STATUS } from "../constants/index.js";
 import { ErrorDictionary, createError } from "../utils/errors.js";
+import { getPagination, getFilter } from "../utils/pagination.js";
 
 class ProductService {
   constructor() {
     this.productRepository = new ProductRepository();
   }
 
-  async getAll(filter = {}) {
-    return await this.productRepository.findAll(filter);
-  }
+  // async getAll(filter = {}) {
+  //   return await this.productRepository.findAll(filter);
+  // }
+  async getAll(query) {
+    const { page, limit, skip } = getPagination(query);
+    const filter = getFilter(query, ["status"]);
+
+    const items = await this.productRepository.findAll(filter, skip, limit);
+    const total = await this.productRepository.count(filter);
+
+    return { items, pagination: { total, page, limit, totalPages: Math.ceil(total / limit) } };
+}
 
   async getProductById(id) {
     const product = await this.productRepository.findById(id);

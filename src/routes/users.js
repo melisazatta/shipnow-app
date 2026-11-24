@@ -65,6 +65,45 @@ const router = Router()
  *             message:
  *               type: string
  */
+
+/**
+ * @openapi
+ * components:
+ *   parameters:
+ *     Page:
+ *       in: query
+ *       name: page
+ *       description: Número de página (empieza en 1)
+ *       schema:
+ *         type: integer
+ *         minimum: 1
+ *         default: 1
+ *     Limit:
+ *       in: query
+ *       name: limit
+ *       description: Cantidad de resultados por página (máximo 100)
+ *       schema:
+ *         type: integer
+ *         minimum: 1
+ *         maximum: 100
+ *         default: 20
+ *   schemas:
+ *     Pagination:
+ *       type: object
+ *       properties:
+ *         total:
+ *           type: integer
+ *           example: 42
+ *         page:
+ *           type: integer
+ *           example: 1
+ *         limit:
+ *           type: integer
+ *           example: 20
+ *         totalPages:
+ *           type: integer
+ *           example: 3
+ */
  
 /**
  * @openapi
@@ -242,6 +281,15 @@ router.post("/:id/documents", uploadDocument.single("document"), userController.
  *   get:
  *     summary: Obtener todos los usuarios
  *     tags: [Users]
+ *     parameters:
+ *       - $ref: '#/components/parameters/Page'
+ *       - $ref: '#/components/parameters/Limit'
+ *       - in: query
+ *         name: role
+ *         description: Filtrar por rol
+ *         schema:
+ *           type: string
+ *           enum: [admin, user, customer, driver, store]
  *     responses:
  *       200:
  *         description: Lista de usuarios
@@ -256,10 +304,18 @@ router.post("/:id/documents", uploadDocument.single("document"), userController.
  *                 message:
  *                   type: string
  *                   example: Usuarios obtenidos exitosamente
+ *                 pagination:
+ *                   $ref: '#/components/schemas/Pagination'
  *                 payload:
  *                   type: array
  *                   items:
  *                     $ref: '#/components/schemas/User'
+ *       400:
+ *         description: page o limit inválidos (InvalidPagination)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.get('/', userController.getAll)
  

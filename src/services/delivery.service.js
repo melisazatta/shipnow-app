@@ -5,6 +5,7 @@ import DeliveryRepository from "../repositories/delivery.repository.js";
 import { ErrorDictionary, createError } from "../utils/errors.js";
 import { PROOF_TYPES } from "../constants/index.js";
 import logger from "../utils/logger.js";
+import { getPagination, getFilter } from "../utils/pagination.js";
  
 
 class DeliveryService {
@@ -12,8 +13,17 @@ class DeliveryService {
         this.deliveryRepository = new DeliveryRepository();
     }
 
-    async getAll(filter = {}) {
-        return this.deliveryRepository.findAll(filter);
+    // async getAll(filter = {}) {
+    //     return this.deliveryRepository.findAll(filter);
+    // }
+    async getAll(query) {
+      const { page, limit, skip } = getPagination(query);
+      const filter = getFilter(query, ["status", "priority"]);
+    
+      const items = await this.deliveryRepository.findAll(filter, skip, limit);
+      const total = await this.deliveryRepository.count(filter);
+    
+      return { items, pagination: { total, page, limit, totalPages: Math.ceil(total / limit) } };
     }
 
     async getById(id) {

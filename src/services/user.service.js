@@ -3,6 +3,7 @@ import { USER_ROLES, DOCUMENT_TYPES } from "../constants/index.js"
 import UserRepository from "../repositories/user.repository.js"
 import { createError, ErrorDictionary } from "../utils/errors.js"
 import logger from "../utils/logger.js"
+import { getPagination, getFilter } from "../utils/pagination.js"
 
  const USERS_RELATED_DOCUMENTS = [
   DOCUMENT_TYPES.DRIVER_LICENSE,
@@ -50,9 +51,18 @@ class UserService {
     return updatedUser
   }
 
-    async getAll(filter = {}){
-        return await this.userRepository.findAll(filter)
-    }
+    // async getAll(filter = {}){
+    //     return await this.userRepository.findAll(filter)
+    // }
+    async getAll(query){
+    const { page, limit, skip } = getPagination(query)
+    const filter = getFilter(query, ["role"])
+
+    const items = await this.userRepository.findAll(filter, skip, limit)
+    const total = await this.userRepository.count(filter)
+
+    return { items, pagination: { total, page, limit, totalPages: Math.ceil(total / limit) } }
+}
 
     async getUserById(id){
         logger.debug(`Buscando usuario con ID: ${id}`)

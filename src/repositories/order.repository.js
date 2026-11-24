@@ -1,9 +1,16 @@
 import Order from "../models/order.model.js";
 
 class OrderRepository {
-    async findAll(filter = {}){
-        return Order.find(filter).populate("customer", "firstName lastName email").populate("delivery")
+    async findAll(filter = {}, skip = 0, limit = 20){
+        return Order.find(filter)
+        .sort({ _id: -1 })
+        .skip(skip)
+        .limit(limit)
+        .populate("customer", "firstName lastName email").populate("delivery")
     }
+    async count(filter = {}){
+    return Order.countDocuments(filter)
+}
 
     async findById(id){
         return Order.findById(id).populate("customer", "firstName lastName email").populate("delivery")

@@ -270,7 +270,7 @@ La API cuenta con documentación interactiva mediante Swagger UI, disponible en:
 
 `http://localhost:8080/api/docs`
 
-Permite consultar y probar los endpoints de los módulos **Users, Products, Orders, Deliveries, Mocks y Logger**, incluyendo parámetros, cuerpos de petición, respuestas y errores. Los endpoints de carga de archivos están documentados como `multipart/form-data`, con el nombre del campo del archivo, los campos adicionales, los formatos aceptados, la respuesta exitosa y los errores posibles.
+Permite consultar y probar los endpoints de los módulos **Users, Products, Orders, Deliveries y Health** (y, fuera de producción, **Mocks y Logger**), incluyendo parámetros, cuerpos de petición, respuestas y errores. Los endpoints de carga de archivos están documentados como `multipart/form-data`, con el nombre del campo del archivo, los campos adicionales, los formatos aceptados, la respuesta exitosa y los errores posibles.
 
 La documentación utiliza OpenAPI y schemas reutilizables.
 
@@ -315,8 +315,177 @@ Los datos se crean dentro de cada test y se limpian con hooks
 | Variable | Descripción |
 |---|---|
 | `PORT` | Puerto de la app |
-| `NODE_ENV` | `development` o `production` (`npm test` fija `test` solo) |
+| `NODE_ENV` | `development`, `test` o `production` (`npm test` fija `test` solo) |
 | `JWT_SECRET` | Secreto de la app |
 | `MONGODB_URI` | Base de desarrollo |
 | `MONGODB_URI_TEST` | Base de testing (nombre terminado en `_test`) |
 | `UPLOADS_DIR` | Opcional. Carpeta de archivos subidos (por defecto `uploads`, y `uploads/test` en los tests) |
+
+## Producción y Docker
+
+### Performance
+
+**Listados paginados.** `GET /api/users`, `/api/orders`, `/api/deliveries` y `/api/products` no devuelven la colección completa. Aceptan:
+
+| Parámetro | Descripción | Por defecto | Límites |
+|---|---|---|---|
+| `page` | Número de página | `1` | entero ≥ 1 |
+| `limit` | Resultados por página | `20` | entero entre 1 y **100** |
+
+Si `page` o `limit` no son válidos, responde `400 InvalidPagination`. Además de `payload` (arreglo), la respuesta incluye los datos de paginación:
+
+```json
+{ "status": "success", "payload": [], "pagination": { "total": 42, "page": 1, "limit": 20, "totalPages": 3 } }
+```
+
+Filtros disponibles (solo estos campos; cualquier otro parámetro se ignora, por lo que no se puede inyectar nada en la consulta a MongoDB):
+
+| Recurso | Filtros |
+|---|---|
+| Usuarios | `role` |
+| Pedidos | `status`, `priority` |
+| Entregas | `status`, `priority` |
+| Productos | `status` |
+
+```bash
+curl "http://localhost:8080/api/orders?page=2&limit=10&status=delivered"
+```
+
+**Carga de archivos (Multer).** Máximo **5 MB** por archivo, solo **PDF, JPG y PNG**, un archivo por petición y pocos campos de texto de 1 KB como máximo. La extensión del archivo guardado la decide el servidor según el tipo validado (no el nombre que manda el cliente) y el nombre en disco lo genera el servidor. Los errores salen por el manejador de errores centralizado y, si falla la validación, el archivo se elimina. Los archivos van a `UPLOADS_DIR`, que está fuera del repositorio (`.gitignore`) y no se sirve como contenido estático; en la base solo se guardan los metadatos.
+
+**Otras medidas.** Los cuerpos JSON están limitados a 100 KB, los listados no se traen enteros a memoria (`skip`/`limit` se resuelven en MongoDB) y no hay operaciones sincrónicas durante los requests (el único `mkdirSync` corre una vez al iniciar, al crear la carpeta de uploads). El nivel de logs se controla con `LOG_LEVEL` y en producción es `info` por defecto.
+
+### Variables de entorno
+
+La configuración está en `src/config/config.js`. Se leen del archivo `.env` y de las variables del proceso (`docker run -e`, `--env-file`, el panel del hosting); si una variable ya está definida en el proceso, tiene prioridad sobre el `.env`. No hay valores sensibles en el código: el `.env.example` es la plantilla.
+
+| Variable | Obligatoria | Descripción |
+|---|---|---|
+| `NODE_ENV` | Sí | `development`, `test` o `production` |
+| `PORT` | Sí | Puerto de la API (entero entre 1 y 65535) |
+| `MONGODB_URI` | Sí (dev y prod) | URI de MongoDB (`mongodb://` o `mongodb+srv://`) |
+| `MONGODB_URI_TEST` | Sí (tests) | URI de la base de testing; el nombre debe terminar en `_test` |
+| `JWT_SECRET` | Sí | Secreto de la app |
+| `SHIPPING_API_KEY` | Solo en producción | Clave del servicio externo de cálculo de envío (fuera de producción usa un valor de desarrollo) |
+| `LOG_LEVEL` | No | `fatal`, `error`, `warning`, `info`, `http` o `debug`. Por defecto `debug` (dev) o `info` (producción) |
+| `API_BASE_URL` | No | URL pública de la API (la usa Swagger). Por defecto `http://localhost:<PORT>` |
+| `UPLOADS_DIR` | No | Carpeta de archivos subidos. Por defecto `uploads` |
+| `ENABLE_DOCS` | No | Habilita Swagger (`/api/docs`). Por defecto `true` |
+| `ENABLE_INTERNAL_ENDPOINTS` | No | Habilita mocks y loggerTest. Por defecto `true` fuera de producción y `false` en producción |
+
+**Validación al iniciar:** si falta una variable obligatoria o tiene un valor inválido, la aplicación **no arranca** y termina con un mensaje claro. Por ejemplo:
+
+```
+Error: Falta la variable de entorno: JWT_SECRET
+Error: PORT debe ser un número entero entre 1 y 65535 (valor recibido: "abc")
+```
+
+### Health check
+
+`GET /api/health` está siempre disponible (también en producción), es liviano y no expone información sensible: no consulta la base de datos ni devuelve secretos, URIs ni rutas.
+
+```json
+{ "status": "ok", "environment": "production", "uptime": 1234.56, "timestamp": "2026-11-23T15:20:11.391Z" }
+```
+
+### Endpoints internos en producción
+
+| Endpoint | Fuera de producción | En producción | Criterio |
+|---|---|---|---|
+| `/api/mocks/*` | Activo | **No se monta** (404) | `POST /mocks/seed` escribe datos falsos en la base real y los GET generan muchos registros con hash de contraseñas (consumo de CPU) |
+| `/api/loggerTest` | Activo | **No se monta** (404) | Es público y genera logs `error` y `fatal` en cada llamada: ensucia los logs y las alertas |
+| `/api/docs` (Swagger) | Activo | **Activo** (se apaga con `ENABLE_DOCS=false`) | Es solo documentación, no expone datos y se necesita para probar la API en el contenedor |
+| `/api/health` | Activo | **Activo** | Lo usan Docker y el hosting para monitorear |
+
+Mocks y loggerTest se pueden habilitar a propósito en producción con `ENABLE_INTERNAL_ENDPOINTS=true`. Si la API se expone a internet con datos reales, conviene apagar también Swagger o protegerlo.
+
+### Correr la API localmente
+
+```bash
+npm install
+cp .env.example .env     # completar los valores
+npm run dev              # desarrollo, con recarga (nodemon)
+npm start                # sin recarga, como en producción
+```
+
+La API queda en `http://localhost:<PORT>` (por defecto `8080`).
+
+### Correr los tests
+
+```bash
+npm test
+```
+
+Fija `NODE_ENV=test` y usa la base de `MONGODB_URI_TEST` (debe terminar en `_test`).
+
+### Acceder a Swagger
+
+`http://localhost:8080/api/docs` (o el puerto configurado). Con Docker, usando el puerto publicado: `http://localhost:8080/api/docs`.
+
+### Docker
+
+**Construir la imagen**
+
+```bash
+docker build -t shipnow .
+```
+
+El `Dockerfile` parte de `node:24.12-alpine`, instala las dependencias con `npm ci --omit=dev`, copia solo `package*.json` y `src/`, crea las carpetas `logs` y `uploads` con permisos para el usuario `node` (no corre como root), expone el puerto `8080`, define un `HEALTHCHECK` que consulta `/api/health` y ejecuta `node src/server.js`.
+
+**Ejecutar el contenedor**
+
+Las variables **no** van dentro de la imagen: se pasan al ejecutar. Con un archivo externo:
+
+```bash
+cp .env.example .env.production    # completar los valores
+
+En .env.production hay que poner NODE_ENV=production, agregar SHIPPING_API_KEY (obligatoria en producción) y usar valores de producción, sin comentarios al final de las líneas.
+
+docker run -d --name shipnow -p 8080:8080 --env-file .env.production shipnow
+```
+
+O pasando las variables una por una:
+
+```bash
+docker run -d --name shipnow -p 8080:8080 \
+  -e NODE_ENV=production -e PORT=8080 \
+  -e MONGODB_URI="mongodb+srv://..." -e JWT_SECRET="..." -e SHIPPING_API_KEY="..." \
+  shipnow
+```
+
+**Puerto:** la API usa el puerto de la variable `PORT` (por defecto `8080` en la imagen). `-p <puerto-host>:<PORT>` lo publica; por ejemplo `-p 3000:8080` deja la API en `http://localhost:3000`.
+
+**Probar que funciona**
+
+```bash
+curl http://localhost:8080/api/health               # health check
+curl "http://localhost:8080/api/products?limit=5"   # endpoint principal (paginado)
+# Swagger en el navegador: http://localhost:8080/api/docs
+docker ps                                           # el estado pasa a "healthy"
+docker logs shipnow                                 # logs de la aplicación
+```
+
+Si MongoDB está en Atlas, hay que permitir la IP desde donde corre el contenedor en *Network Access*. Para probar los mocks dentro de un contenedor, agregar `-e ENABLE_INTERNAL_ENDPOINTS=true`.
+
+### Logs y uploads
+
+- **Logs:** salen por consola (JSON en producción, que es lo que muestra `docker logs`) y los niveles `error` y `fatal` también se guardan en `logs/errors-AAAA-MM-DD.log`, con rotación diaria y 14 días de retención. Se controlan con `LOG_LEVEL`.
+- **Uploads:** se guardan en `UPLOADS_DIR`. El disco de un contenedor es **efímero**: al recrearlo se pierden `logs/` y `uploads/`. Para conservarlos hay que montar volúmenes:
+
+```bash
+docker run -d --name shipnow -p 8080:8080 --env-file .env.production \
+  -v shipnow_uploads:/app/uploads -v shipnow_logs:/app/logs shipnow
+```
+
+- Con más de una instancia de la API, el disco local no alcanza para los archivos (cada instancia vería solo los suyos): habría que usar almacenamiento compartido o de objetos (S3 o similar). Como la base guarda solo metadatos, ese cambio queda aislado en `uploadMiddleware.js`.
+
+### Archivos que no deben subirse al repositorio
+
+Están en `.gitignore` y también en `.dockerignore`, para que no entren a la imagen:
+
+- `node_modules/`
+- `.env` y `.env.*` (solo se versiona `.env.example`)
+- `logs/` y `*.log`
+- `uploads/` (archivos subidos, incluido `uploads/test/`)
+- `coverage/` y archivos temporales (`*.tmp`, `.DS_Store`)
+- `.git/` (solo en `.dockerignore`)

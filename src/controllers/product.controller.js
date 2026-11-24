@@ -5,18 +5,31 @@ class ProductController {
     this.productService = new ProductService();
   }
 
+  // getAll = async(req, res, next)=> {
+  //   try {
+  //     const products = await this.productService.getAll(req.query);
+
+  //     return res.status(200).json({
+  //       status: "success",
+  //       payload: products,
+  //     });
+  //   } catch (error) { 
+  //           next(error) 
+  //       }
+  // }
   getAll = async(req, res, next)=> {
     try {
-      const products = await this.productService.getAll(req.query);
+        const { items, pagination } = await this.productService.getAll(req.query);
 
-      return res.status(200).json({
-        status: "success",
-        payload: products,
-      });
-    } catch (error) { 
-            next(error) 
-        }
-  }
+        return res.status(200).json({
+            status: "success",
+            payload: items,
+            pagination,
+        });
+    } catch (error) {
+        next(error)
+    }
+}
 
   getById = async (req, res, next)=> {
     try {
