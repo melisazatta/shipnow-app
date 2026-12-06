@@ -1,9 +1,9 @@
 {
   "name": "shipnow",
   "version": "1.0.0",
-  "description": "",
+  "description": "API REST backend de ShipNow para gestionar usuarios, productos, pedidos y entregas, con carga de archivos, documentación Swagger, tests y soporte para Docker.",
   "license": "ISC",
-  "author": "",
+  "author": "Melisa Zatta",
   "type": "module",
   "main": "src/server.js",
   "scripts": {

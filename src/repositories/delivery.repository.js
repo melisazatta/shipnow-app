@@ -28,7 +28,7 @@ class DeliveryRepository {
         return Delivery.findByIdAndUpdate(
             id,
             deliveryData,
-            { new: true, runValidators: true }
+            { returnDocument: "after", runValidators: true }
         );
     }
 

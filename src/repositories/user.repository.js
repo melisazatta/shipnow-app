@@ -21,7 +21,7 @@ class UserRepository {
     }
 
     async update(id, userData){
-        return User.findByIdAndUpdate(id, userData, {new: true,  runValidators: true}).select("-password")
+        return User.findByIdAndUpdate(id, userData, {returnDocument: "after",  runValidators: true}).select("-password")
     }
 
     // $push agrega el documento sin leer ni pisar el resto del arreglo

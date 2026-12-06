@@ -43,23 +43,55 @@ const consoleFormat = combine(
 
  const jsonFormat = combine(timestamp(), json())
 
- const logger = winston.createLogger({
-    levels: customLevels.levels ,
-    level: config.logLevel,
-    format: combine(errors({stack: true}), addRequestId()),
-    transports: [
-        new winston.transports.Console({
-            format: config.environment === "production" ? jsonFormat: consoleFormat
-        }),
-        new DailyRotateFile({
-            filename: "logs/errors-%DATE%.log",
-            datePattern: "YYYY-MM-DD",
-            maxFiles: "14d",
-            level: "error",
-            format: jsonFormat
-        })
-    ]
+//  const logger = winston.createLogger({
+//     levels: customLevels.levels ,
+//     level: config.logLevel,
+//     format: combine(errors({stack: true}), addRequestId()),
+//     transports: [
+//         new winston.transports.Console({
+//             format: config.environment === "production" ? jsonFormat: consoleFormat
+//         }),
+//         new DailyRotateFile({
+//             filename: "logs/errors-%DATE%.log",
+//             datePattern: "YYYY-MM-DD",
+//             maxFiles: "14d",
+//             level: "error",
+//             format: jsonFormat
+//         })
+//     ]
 
+const transports = [
+    // error: solo errores (error y fatal) -> logs/error-AAAA-MM-DD.log
+    new DailyRotateFile({
+        filename: "logs/error-%DATE%.log",
+        datePattern: "YYYY-MM-DD",
+        maxFiles: "14d",
+        level: "error",
+        format: jsonFormat
+    }),
+    // combined: toda la actividad desde el nivel configurado (LOG_LEVEL) -> logs/combined-AAAA-MM-DD.log
+    new DailyRotateFile({
+        filename: "logs/combined-%DATE%.log",
+        datePattern: "YYYY-MM-DD",
+        maxFiles: "14d",
+        format: jsonFormat
+    })
+]
+
+// Consola: solo en desarrollo/test (o con LOG_TO_CONSOLE=true). En producción se apaga por defecto.
+if (config.logToConsole) {
+    transports.unshift(
+        new winston.transports.Console({
+            format: config.environment === "production" ? jsonFormat : consoleFormat
+        })
+    )
+}
+
+const logger = winston.createLogger({
+    levels: customLevels.levels,
+    level: config.logLevel,
+    format: combine(errors({ stack: true }), addRequestId()),
+    transports
  })
 
  export default logger

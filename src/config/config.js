@@ -90,6 +90,11 @@ const config = {
     jwtSecret: process.env.JWT_SECRET,
     environment: process.env.NODE_ENV,
     logLevel,
+
+    // Salida de logs por consola: solo en desarrollo/test por defecto.
+    // En producción se apaga (los logs quedan en archivos), salvo LOG_TO_CONSOLE=true (útil con Docker: docker logs).
+    logToConsole: parseBoolean('LOG_TO_CONSOLE', !isProduction),
+    
     apiBaseUrl,
 
     // Los tests suben a una subcarpeta aparte para no mezclarse con los archivos reales

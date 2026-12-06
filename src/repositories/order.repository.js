@@ -21,7 +21,7 @@ class OrderRepository {
     }
 
     async update(id, orderData){
-        return Order.findByIdAndUpdate(id, orderData, {new: true, runValidators: true})
+        return Order.findByIdAndUpdate(id, orderData, {returnDocument: "after", runValidators: true})
     }
 
     async delete(id){
@@ -36,7 +36,7 @@ class OrderRepository {
     return Order.findByIdAndUpdate(
         orderId,
         { delivery: deliveryId },
-        { new: true }
+        { returnDocument: "after" }
     );
 }
 }

@@ -20,7 +20,7 @@ export const createApp = ({ docs, internalEndpoints } = config.features) => {
 const app = express()
 
 app.use(express.json({ limit: "100kb"}))
-app.use(express.urlencoded({ extended: true}))
+app.use(express.urlencoded({ extended: true, limit: "100kb"}))
 
 app.use(loggerHttp)
 
@@ -52,7 +52,8 @@ app.use(routeNotFoundHandle)
 
 app.use(errorHandler)
 
-return app}
+return app
+}
 
 
 export default createApp()

@@ -22,7 +22,7 @@ async count(filter = {}) {
 
   async update(id, productData) {
     return Product.findByIdAndUpdate(id, productData, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     });
   }

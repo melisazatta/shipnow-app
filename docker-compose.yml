@@ -1,0 +1,58 @@
+# Levanta la API y una instancia de MongoDB:
+#   cp .env.example .env     (completar JWT_SECRET y SHIPPING_API_KEY)
+#   docker compose up --build
+#
+# Las variables JWT_SECRET y SHIPPING_API_KEY se leen del archivo .env (o del entorno).
+# El resto de la configuración está acá abajo; la API usa la base del servicio "mongo",
+# no la MONGODB_URI del .env.
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: shipnow-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    # La API no arranca hasta que este healthcheck dé OK
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    # Para conectar desde la PC (por ejemplo con MongoDB Compass), descomentar:
+    # ports:
+    #   - "27017:27017"
+
+  api:
+    build: .
+    image: shipnow
+    container_name: shipnow-api
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      NODE_ENV: production
+      PORT: 8080
+      MONGODB_URI: mongodb://mongo:27017/shipnow
+      JWT_SECRET: ${JWT_SECRET:?Definí JWT_SECRET en el archivo .env}
+      SHIPPING_API_KEY: ${SHIPPING_API_KEY:?Definí SHIPPING_API_KEY en el archivo .env}
+      LOG_LEVEL: info
+      API_BASE_URL: http://localhost:8080
+      # En producción la consola de logs está apagada por defecto; se activa para poder usar "docker compose logs api"
+      LOG_TO_CONSOLE: "true"
+      # Swagger activo; mocks y loggerTest apagados (criterio de producción)
+      ENABLE_DOCS: "true"
+      ENABLE_INTERNAL_ENDPOINTS: "false"
+    volumes:
+      # El disco del contenedor es efímero: estos volúmenes conservan los archivos subidos y los logs
+      - uploads_data:/app/uploads
+      - logs_data:/app/logs
+
+volumes:
+  mongo_data:
+  uploads_data:
+  logs_data:
