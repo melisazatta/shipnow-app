@@ -50,5 +50,4 @@ export const generateMockOrders = (qty, customerIds) => {
     }
 
     return ordersData;
-    // return { orders, deliveries }
 }

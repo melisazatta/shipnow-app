@@ -3,7 +3,6 @@ import usersRouter from './routes/users.js'
 import productsRouter from './routes/products.js'
 import ordersRouter from './routes/orders.js'
 import deliveriesRouter from './routes/deliveries.js'
-
 import mocksRouter from './routes/mocks.js'
 import config from './config/config.js'
 import { errorHandler } from './middlewares/errorHandler.js'

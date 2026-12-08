@@ -11,10 +11,6 @@ class OrderService {
     this.orderRepository = new OrderRepository();
     this.UserRepository = new UserRepository();
   }
-  // async getAll(filter) {
-  //   return await this.orderRepository.findAll(filter);
-  // }
- 
 
 async getAll(query) {
   const { page, limit, skip } = getPagination(query);
@@ -62,14 +58,7 @@ async getAll(query) {
       shipmentValue: total,
       apiKey: config.jwtSecret,
     });
-    // return this.orderRepository.create({
-    //     ...orderData,
-    //     declaredValue: total,
-    //     shippingCost,
-    //     total: total + shippingCost,
-    //     status: ORDER_STATUS.CREATED,
-    //     priority: orderData.priority || ORDER_PRIORITY.NORMAL
-    // })
+  
     const order = await this.orderRepository.create({
       ...orderData,
       declaredValue: total,

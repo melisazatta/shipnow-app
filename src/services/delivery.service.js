@@ -13,9 +13,6 @@ class DeliveryService {
         this.deliveryRepository = new DeliveryRepository();
     }
 
-    // async getAll(filter = {}) {
-    //     return this.deliveryRepository.findAll(filter);
-    // }
     async getAll(query) {
       const { page, limit, skip } = getPagination(query);
       const filter = getFilter(query, ["status", "priority"]);

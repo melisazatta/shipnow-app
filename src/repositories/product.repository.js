@@ -1,9 +1,7 @@
 import Product from "../models/product.model.js";
 
 class ProductRepository {
-  // async findAll(filter = {}) {
-  //   return Product.find(filter);
-  // }
+  
   async findAll(filter = {}, skip = 0, limit = 20) {
     return Product.find(filter).sort({ _id: -1 }).skip(skip).limit(limit);
 }

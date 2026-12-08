@@ -6,16 +6,6 @@ class OrderController{
     }
 
     getAll = async (req, res, next)=>{
-        // try{
-        //     const orders = await this.OrderService.getAll()
-        //     return res.status(200).json({
-        //         status: "success",
-        //         message: "Ordenes obtenidas exitosamente",
-        //         payload: orders
-        //     })
-        // } catch (error) { 
-        //     next(error) 
-        // }
 
            try{
         const { items, pagination } = await this.OrderService.getAll(req.query)

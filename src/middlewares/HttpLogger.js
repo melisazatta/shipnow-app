@@ -11,12 +11,8 @@ export const loggerHttp = (req, res, next) => {
       logger.http(`${req.method} ${req.originalUrl} ${res.statusCode}`, {
         ms: Date.now() - start,
         requestId: req.requestId
-        // body: req.body,
-        // params: req.params,
-        // query: req.query
       })  
     })
     
-    // next()
     requestContext.run({ requestId:  req.requestId}, next)
 }

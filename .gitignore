@@ -15,4 +15,4 @@ coverage/
 .DS_Store
 
 tests/user.test.js
-tests/orders.test.js
+tests/orders.test.jssrc/utils/utils.js

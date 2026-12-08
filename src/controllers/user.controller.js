@@ -9,7 +9,6 @@ class UserController{
 
     uploadDocument = async(req, res, next) =>{
     try {
-    //   console.log(req.file)
       const updatedUser = await this.UserService.addDocument(
         req.params.id,
         req.file,

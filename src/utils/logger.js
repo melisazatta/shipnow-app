@@ -43,22 +43,6 @@ const consoleFormat = combine(
 
  const jsonFormat = combine(timestamp(), json())
 
-//  const logger = winston.createLogger({
-//     levels: customLevels.levels ,
-//     level: config.logLevel,
-//     format: combine(errors({stack: true}), addRequestId()),
-//     transports: [
-//         new winston.transports.Console({
-//             format: config.environment === "production" ? jsonFormat: consoleFormat
-//         }),
-//         new DailyRotateFile({
-//             filename: "logs/errors-%DATE%.log",
-//             datePattern: "YYYY-MM-DD",
-//             maxFiles: "14d",
-//             level: "error",
-//             format: jsonFormat
-//         })
-//     ]
 
 const transports = [
     // error: solo errores (error y fatal) -> logs/error-AAAA-MM-DD.log

@@ -24,8 +24,6 @@ logger.info("MongoDB conectada")
            
             // console.log(`Entorno: ${config.environment}`) 
 
-        //     logger.info(`Servidor iniciado en el puerto ${config.port}`, { env: config.environment})
-        // })
           logger.info(`Servidor iniciado en el puerto ${config.port}`, { env: config.environment, ...config.features })
         })
 

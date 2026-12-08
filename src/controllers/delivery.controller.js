@@ -5,12 +5,7 @@ class DeliveryController {
     deliveryService = new DeliveryService();
 
     getAll = async (req, res, next) => {
-        // try {
-        //     const result = await this.deliveryService.getAll(req.query);
 
-        //     res.status(200).json({
-        //         status: "success",
-        //         payload: result
          try{
                 const { items, pagination } = await this.deliveryService.getAll(req.query)
                 return res.status(200).json({

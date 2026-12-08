@@ -8,9 +8,6 @@ class ProductService {
     this.productRepository = new ProductRepository();
   }
 
-  // async getAll(filter = {}) {
-  //   return await this.productRepository.findAll(filter);
-  // }
   async getAll(query) {
     const { page, limit, skip } = getPagination(query);
     const filter = getFilter(query, ["status"]);

@@ -76,13 +76,6 @@ const parseBoolean = (name, defaultValue) => {
     return value === 'true'
 }
 
-// const config = {
-//     port: Number(process.env.PORT),
-//     mongoUri: isTest ? process.env.MONGODB_URI_TEST : process.env.MONGODB_URI,
-//     jwtSecret: process.env.JWT_SECRET,
-//     environment: process.env.NODE_ENV,
-//     logLevel: process.env.LOG_LEVEL || (process.env.NODE_ENV === "production" ? "info" : "debug"),
-
 // ---------- 4. Configuración ----------
 const config = {
     port,

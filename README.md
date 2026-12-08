@@ -86,6 +86,13 @@ La referencia completa, con parámetros, cuerpos y respuestas, está en Swagger:
 
 Los listados (`GET` de usuarios, productos, pedidos y entregas) están paginados; ver [Performance](#performance).
 
+### Usuarios y contraseñas
+
+- Las contraseñas se guardan con hash **bcrypt** (costo 10): nunca en texto plano. Las respuestas de los endpoints de usuarios (listado, detalle, alta y actualización) no incluyen el campo `password`.
+- `POST /api/users` crea siempre usuarios con rol `customer`.
+- `PUT /api/users/:id` no permite modificar `password` ni `role`: si se envían, se ignoran.
+- La API no incluye login ni autenticación (el `JWT_SECRET` queda reservado para ese fin) ni un endpoint para cambiar la contraseña.
+
 ## Mocking y datos de prueba
 
 Router: `/api/mocks`.

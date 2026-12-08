@@ -1,10 +1,8 @@
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
-
 import { generateMockUsers } from "../mocks/user.mocks.js";
 import { generateMockOrders } from "../mocks/order.mocks.js";
 import { generateMockDeliveries } from "../mocks/delivery.mocks.js";
-
 import UserRepository from "../repositories/user.repository.js";
 import OrderRepository from "../repositories/order.repository.js";
 import DeliveryRepository from "../repositories/delivery.repository.js";
@@ -56,10 +54,6 @@ class MockService {
     );
 
     return generateMockOrders(parsedQty, fakeCustomerIds);
-    // .map((order) => ({
-    //     ...order,
-    //     _id: new mongoose.Types.ObjectId(),
-    // }));
   }
 
   getDeliveries(qty = MOCKING_PARAMETERS.DEFAULT) {
@@ -78,7 +72,6 @@ class MockService {
     );
 
     const orders = generateMockOrders(
-      // this.getOrders
       parsedQty,
       customerIds,
     );
@@ -112,8 +105,6 @@ class MockService {
       throw createError({ ...ErrorDictionary.DATABASE_ERROR, cause: error });
     }
 
-    // const usersInserted = await userRepository.insertMany(usersToInsert);
-
     return {
       inserted: usersInserted.length,
       users: usersInserted,
@@ -144,8 +135,6 @@ class MockService {
     } catch (error) {
       throw createError({ ...ErrorDictionary.DATABASE_ERROR, cause: error });
     }
-
-    // const ordersInserted = await orderRepository.insertMany(ordersToInsert);
 
     return {
       inserted: ordersInserted.length,
@@ -195,8 +184,6 @@ class MockService {
     } catch (error) {
       throw createError({ ...ErrorDictionary.DATABASE_ERROR, cause: error });
     }
-    // const deliveriesInserted =
-    //     await deliveryRepository.insertMany(deliveriesToInsert);
 
     const orderRepository = new OrderRepository();
 
@@ -230,7 +217,6 @@ class MockService {
       usersMocked.users,
     );
 
-    // console.log("Usuarios mockeados:", usersMocked.inserted);
     logger.info("Seed de mocks completado", {
       users: usersMocked.inserted,
       orders: ordersMocked.inserted,
